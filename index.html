@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Art Gallery</title>
+  <title>Art Gallery — Ved's Artwork Collection</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -16,33 +16,41 @@
       --surface: #17171b;
       --text: #f5f3ef;
       --muted: #98969e;
-      --line: rgba(255, 255, 255, 0.08);
+      --line: rgba(255, 255, 255, 0.09);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html, body {
+      height: 100%;
+    }
+
     body {
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       background:
-        radial-gradient(900px 420px at 50% -120px, rgba(255, 245, 225, 0.06), transparent 70%),
+        radial-gradient(900px 460px at 50% -100px, rgba(255, 245, 225, 0.07), transparent 70%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 40px 18px 80px;
+      display: flex;
+      flex-direction: column;
+      padding: 34px 16px 36px;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
     header {
-      max-width: 1180px;
-      margin: 0 auto 40px;
-      padding-bottom: 24px;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto 22px;
+      padding-bottom: 18px;
       border-bottom: 1px solid var(--line);
       text-align: center;
     }
 
     header h1 {
       font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: clamp(2.4rem, 6vw, 3.6rem);
+      font-size: clamp(2.3rem, 5.5vw, 3.5rem);
       font-weight: 600;
       letter-spacing: 0.01em;
       line-height: 1.05;
@@ -50,298 +58,137 @@
 
     header p {
       color: var(--muted);
-      margin-top: 10px;
-      font-size: 0.92rem;
-      letter-spacing: 0.08em;
+      margin-top: 8px;
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
     }
 
-    .count {
-      display: inline-block;
-      margin-top: 12px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      padding: 4px 12px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      letter-spacing: 0.04em;
-    }
-
-    .gallery {
-      max-width: 1180px;
-      margin: 0 auto;
-      column-count: 1;
-      column-gap: 22px;
-    }
-
-    @media (min-width: 560px) { .gallery { column-count: 2; } }
-    @media (min-width: 960px) { .gallery { column-count: 3; } }
-
-    .card {
-      break-inside: avoid;
-      margin-bottom: 26px;
-      cursor: pointer;
-      opacity: 0;
-      transform: translateY(10px);
-      animation: fadeUp 0.45s ease forwards;
-    }
-
-    @keyframes fadeUp {
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .frame {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      overflow: hidden;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .card:hover .frame {
-      border-color: rgba(255, 255, 255, 0.22);
-      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.45);
-    }
-
-    .card img {
-      width: 100%;
-      height: auto;
-      display: block;
-      background: #141418;
-      transition: transform 0.35s ease;
-    }
-
-    .card:hover img {
-      transform: scale(1.025);
-    }
-
-    .caption {
-      padding: 10px 4px 0;
+    main {
+      flex: 1;
       display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-    }
-
-    .title {
-      font-size: 0.92rem;
-      font-weight: 500;
-      color: var(--text);
-      letter-spacing: 0.01em;
-    }
-
-    .date {
-      font-size: 0.76rem;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    .status {
-      max-width: 480px;
-      margin: 64px auto;
-      text-align: center;
-      color: var(--muted);
-      line-height: 1.6;
-      font-size: 0.95rem;
-    }
-
-    /* Full-screen viewer */
-    .lightbox {
-      position: fixed;
-      inset: 0;
-      background: rgba(8, 8, 10, 0.92);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      z-index: 1000;
-      padding: 20px;
-      touch-action: manipulation;
+      width: 100%;
     }
 
-    .lightbox.open { display: flex; }
-
-    .lightbox img {
-      max-width: 100%;
-      max-height: 80vh;
-      object-fit: contain;
-      border-radius: 8px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-    }
-
-    .lb-meta {
-      margin-top: 14px;
-      text-align: center;
-    }
-
-    .lb-title {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 1.5rem;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-    }
-
-    .lb-date {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .lb-btn {
-      position: fixed;
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 999px;
-      width: 44px;
-      height: 44px;
-      font-size: 1.35rem;
-      cursor: pointer;
+    /* Carousel Stage */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 1280px;
+      height: clamp(360px, 60vh, 580px);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.2s ease;
+      touch-action: pan-y;
+      user-select: none;
     }
 
-    .lb-btn:hover { background: rgba(255, 255, 255, 0.22); }
-    .lb-close { top: 16px; right: 16px; }
-    .lb-prev { left: 14px; top: 50%; transform: translateY(-50%); }
-    .lb-next { right: 14px; top: 50%; transform: translateY(-50%); }
-  </style>
-</head>
-<body>
-  <header>
-    <h1>Art Gallery</h1>
-    <p>Original drawings &amp; sketches</p>
-    <span id="count" class="count" style="display: none;"></span>
-  </header>
-
-  <main id="gallery" class="gallery"></main>
-  <p id="status" class="status">Loading artworks…</p>
-
-  <div id="lightbox" class="lightbox" aria-hidden="true">
-    <button class="lb-btn lb-close" id="lbClose" aria-label="Close">&times;</button>
-    <button class="lb-btn lb-prev" id="lbPrev" aria-label="Previous">&#8249;</button>
-    <img id="lbImg" src="" alt="" />
-    <button class="lb-btn lb-next" id="lbNext" aria-label="Next">&#8250;</button>
-    <div class="lb-meta">
-      <div class="lb-title" id="lbTitle"></div>
-      <div class="lb-date" id="lbDate"></div>
-    </div>
-  </div>
-
-  <script>
-    let items = [];
-    let currentIndex = 0;
-
-    const galleryEl = document.getElementById("gallery");
-    const statusEl = document.getElementById("status");
-    const countEl = document.getElementById("count");
-    const lightbox = document.getElementById("lightbox");
-    const lbImg = document.getElementById("lbImg");
-    const lbTitle = document.getElementById("lbTitle");
-    const lbDate = document.getElementById("lbDate");
-
-    function cleanTitle(raw) {
-      return String(raw || "")
-        .replace(/(\s*\.(png|jpe?g|webp|gif))+$/gi, "")
-        .trim();
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
     }
 
-    function openLightbox(index) {
-      if (!items.length) return;
-      currentIndex = (index + items.length) % items.length;
-      const art = items[currentIndex];
-      lbImg.src = art.full;
-      lbImg.alt = art.displayTitle;
-      lbTitle.textContent = art.displayTitle;
-      lbDate.textContent = art.date || "";
-      lightbox.classList.add("open");
-      lightbox.setAttribute("aria-hidden", "false");
+    .slide {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      height: 92%;
+      max-height: 540px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      transition:
+        transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.45s ease,
+        filter 0.45s ease,
+        border-color 0.3s ease;
+      transform: translate(-50%, -50%) scale(0.5);
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
     }
 
-    function closeLightbox() {
-      lightbox.classList.remove("open");
-      lightbox.setAttribute("aria-hidden", "true");
-      lbImg.src = "";
+    .slide img {
+      display: block;
+      height: 100%;
+      width: auto;
+      max-width: min(76vw, 560px);
+      object-fit: contain;
+      background: #141418;
     }
 
-    document.getElementById("lbClose").addEventListener("click", closeLightbox);
-    document.getElementById("lbPrev").addEventListener("click", (e) => {
-      e.stopPropagation();
-      openLightbox(currentIndex - 1);
-    });
-    document.getElementById("lbNext").addEventListener("click", (e) => {
-      e.stopPropagation();
-      openLightbox(currentIndex + 1);
-    });
-    lightbox.addEventListener("click", (e) => {
-      if (e.target === lightbox) closeLightbox();
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (!lightbox.classList.contains("open")) return;
-      if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowLeft") openLightbox(currentIndex - 1);
-      if (e.key === "ArrowRight") openLightbox(currentIndex + 1);
-    });
-
-    let touchStartX = 0;
-    lightbox.addEventListener("touchstart", (e) => {
-      touchStartX = e.changedTouches[0].screenX;
-    }, { passive: true });
-    lightbox.addEventListener("touchend", (e) => {
-      const dx = e.changedTouches[0].screenX - touchStartX;
-      if (Math.abs(dx) > 50) {
-        openLightbox(dx > 0 ? currentIndex - 1 : currentIndex + 1);
-      }
-    }, { passive: true });
-
-    async function loadGallery() {
-      try {
-        const res = await fetch(`gallery.json?v=${Date.now()}`);
-        if (!res.ok) throw new Error("Missing gallery.json");
-        const rawItems = await res.json();
-
-        items = rawItems.map((art) => ({
-          ...art,
-          displayTitle: cleanTitle(art.title),
-        }));
-
-        if (!items.length) {
-          statusEl.textContent = "No drawings yet. Upload PNGs into the artworks folder and they will appear here automatically.";
-          return;
-        }
-
-        statusEl.style.display = "none";
-        countEl.textContent = `${items.length} ${items.length === 1 ? "work" : "works"}`;
-        countEl.style.display = "inline-block";
-
-        items.forEach((art, i) => {
-          const card = document.createElement("article");
-          card.className = "card";
-          card.style.animationDelay = `${Math.min(i * 55, 450)}ms`;
-          card.innerHTML = `
-            <div class="frame">
-              <img src="${art.thumb}" alt="${art.displayTitle}" loading="lazy"
-                   onerror="this.onerror=null; this.src='${art.full}';" />
-            </div>
-            <div class="caption">
-              <span class="title">${art.displayTitle}</span>
-              ${art.date ? `<span class="date">${art.date}</span>` : ""}
-            </div>
-          `;
-          card.addEventListener("click", () => openLightbox(i));
-          galleryEl.appendChild(card);
-        });
-      } catch (err) {
-        statusEl.textContent = "Gallery list is still warming up. Refresh in a minute.";
-      }
+    /* Center slot */
+    .slide.pos-0 {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+      filter: brightness(1);
+      z-index: 5;
+      pointer-events: auto;
+      border-color: rgba(255, 255, 255, 0.24);
     }
 
-    loadGallery();
-  </script>
-</body>
-</html>
+    .slide.pos-0:hover {
+      border-color: rgba(255, 255, 255, 0.42);
+    }
+
+    /* Inner side slots */
+    .slide.pos--1 {
+      transform: translate(calc(-50% - clamp(190px, 24vw, 310px)), -50%) scale(0.76);
+      opacity: 0.68;
+      filter: brightness(0.72);
+      z-index: 3;
+      pointer-events: auto;
+    }
+
+    .slide.pos-1 {
+      transform: translate(calc(-50% + clamp(190px, 24vw, 310px)), -50%) scale(0.76);
+      opacity: 0.68;
+      filter: brightness(0.72);
+      z-index: 3;
+      pointer-events: auto;
+    }
+
+    /* Outer side slots */
+    .slide.pos--2 {
+      transform: translate(calc(-50% - clamp(310px, 38vw, 510px)), -50%) scale(0.56);
+      opacity: 0.36;
+      filter: brightness(0.5);
+      z-index: 1;
+      pointer-events: auto;
+    }
+
+    .slide.pos-2 {
+      transform: translate(calc(-50% + clamp(310px, 38vw, 510px)), -50%) scale(0.56);
+      opacity: 0.36;
+      filter: brightness(0.5);
+      z-index: 1;
+      pointer-events: auto;
+    }
+
+    .slide.pos--1:hover,
+    .slide.pos-1:hover {
+      opacity: 0.9;
+      filter: brightness(0.9);
+    }
+
+    .slide.pos--2:hover,
+    .slide.pos-2:hover {
+      opacity: 0.58;
+      filter: brightness(0.7);
+    }
+
+    /* Hide outermost 2 slots on narrow phones so center feels spacious */
+    @media (max-width: 640px) {
+      .slide {
+        height: 86
