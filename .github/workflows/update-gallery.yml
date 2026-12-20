@@ -1,0 +1,111 @@
+name: Update Art Gallery
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "artworks/**"
+      - ".github/workflows/update-gallery.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-gallery:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: pip install --quiet pillow
+
+      - name: Generate thumbnails and gallery.json
+        run: |
+          python3 - << 'EOF'
+          import json
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+          from urllib.parse import quote
+          from PIL import Image, ImageOps
+
+          art_dir = Path("artworks")
+          thumb_dir = Path("thumbs")
+          art_dir.mkdir(exist_ok=True)
+          thumb_dir.mkdir(exist_ok=True)
+
+          exts = {".png", ".jpg", ".jpeg", ".webp"}
+          files = [p for p in art_dir.iterdir() if p.is_file() and p.suffix.lower() in exts]
+
+          def get_commit_ts(path: Path) -> int:
+              out = subprocess.check_output(
+                  ["git", "log", "-1", "--format=%ct", "--", str(path)],
+                  text=True,
+              ).strip()
+              return int(out) if out.isdigit() else int(path.stat().st_mtime)
+
+          def parse_meta(filename: str):
+              stem = Path(filename).stem
+              m = re.match(r"^(\d{4}-\d{2}-\d{2})[_\-\s]+(.+)$", stem)
+              if m:
+                  date_str, raw_title = m.group(1), m.group(2)
+              else:
+                  date_str, raw_title = "", stem
+              title = re.sub(r"[_\-]+", " ", raw_title).strip().title()
+              return title or stem, date_str
+
+          valid_thumbs = set()
+          entries = []
+
+          for path in files:
+              thumb_name = f"{path.stem}.webp"
+              thumb_path = thumb_dir / thumb_name
+              valid_thumbs.add(thumb_name)
+
+              with Image.open(path) as img:
+                  img = ImageOps.exif_transpose(img)
+                  if img.mode not in ("RGB", "RGBA"):
+                      img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
+                  img.thumbnail((900, 1400))
+                  img.save(thumb_path, "WEBP", quality=82, method=6)
+
+              title, date_str = parse_meta(path.name)
+              sort_key = (date_str if date_str else "0000-00-00", get_commit_ts(path), path.name.lower())
+              entries.append((sort_key, {
+                  "title": title,
+                  "date": date_str,
+                  "thumb": f"thumbs/{quote(thumb_name)}",
+                  "full": f"artworks/{quote(path.name)}",
+              }))
+
+          # Remove thumbnails for deleted drawings
+          for old in thumb_dir.iterdir():
+              if old.is_file() and old.name not in valid_thumbs:
+                  old.unlink()
+
+          entries.sort(key=lambda x: x[0], reverse=True)
+          gallery = [item for _, item in entries]
+
+          with open("gallery.json", "w", encoding="utf-8") as f:
+              json.dump(gallery, f, indent=2, ensure_ascii=False)
+          EOF
+
+      - name: Commit updated gallery files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gallery.json thumbs/
+          if ! git diff --staged --quiet; then
+            git commit -m "Auto-update gallery"
+            git push
+          fi
