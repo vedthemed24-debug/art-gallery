@@ -191,4 +191,319 @@
     /* Hide outermost 2 slots on narrow phones so center feels spacious */
     @media (max-width: 640px) {
       .slide {
-        height: 86
+        height: 86%;
+      }
+      .slide img {
+        max-width: 72vw;
+      }
+      .slide.pos--1 {
+        transform: translate(calc(-50% - 46vw), -50%) scale(0.72);
+      }
+      .slide.pos-1 {
+        transform: translate(calc(-50% + 46vw), -50%) scale(0.72);
+      }
+      .slide.pos--2,
+      .slide.pos-2 {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+
+    /* Arrows */
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(18, 18, 22, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text);
+      font-size: 1.5rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    .nav-prev { left: 8px; }
+    .nav-next { right: 8px; }
+
+    /* Active artwork info */
+    .info {
+      margin-top: 18px;
+      text-align: center;
+      min-height: 64px;
+    }
+
+    .info-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(1.45rem, 3.6vw, 1.9rem);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .info-meta {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .info-hint {
+      margin-top: 6px;
+      font-size: 0.74rem;
+      color: rgba(152, 150, 158, 0.65);
+    }
+
+    .status {
+      max-width: 480px;
+      margin: 48px auto;
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    /* Full-screen zoom modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 8, 10, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 82vh;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .lb-title {
+      margin-top: 14px;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .lb-close {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 1.4rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lb-close:hover { background: rgba(255, 255, 255, 0.22); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Art Gallery</h1>
+    <p>Ved's Artwork Collection</p>
+  </header>
+
+  <main>
+    <p id="status" class="status">Loading artworks…</p>
+
+    <div id="stageWrap" class="stage-wrap" style="display: none;">
+      <button id="prevBtn" class="nav-btn nav-prev" aria-label="Previous artwork">&#8249;</button>
+      <div id="stage" class="stage"></div>
+      <button id="nextBtn" class="nav-btn nav-next" aria-label="Next artwork">&#8250;</button>
+    </div>
+
+    <div id="info" class="info" style="display: none;">
+      <div id="infoTitle" class="info-title"></div>
+      <div id="infoMeta" class="info-meta"></div>
+      <div class="info-hint">Tap the center artwork to view full size</div>
+    </div>
+  </main>
+
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <button id="lbClose" class="lb-close" aria-label="Close">&times;</button>
+    <img id="lbImg" src="" alt="" />
+    <div id="lbTitle" class="lb-title"></div>
+  </div>
+
+  <script>
+    let items = [];
+    let slides = [];
+    let active = 0;
+
+    const statusEl = document.getElementById("status");
+    const stageWrap = document.getElementById("stageWrap");
+    const stage = document.getElementById("stage");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const infoEl = document.getElementById("info");
+    const infoTitle = document.getElementById("infoTitle");
+    const infoMeta = document.getElementById("infoMeta");
+    const lightbox = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lbImg");
+    const lbTitle = document.getElementById("lbTitle");
+
+    function cleanTitle(raw) {
+      return String(raw || "")
+        .replace(/(\s*\.(png|jpe?g|webp|gif))+$/gi, "")
+        .trim();
+    }
+
+    function getOffset(i, current, total) {
+      if (total <= 1) return 0;
+      let d = i - current;
+      const half = total / 2;
+      if (d > half) d -= total;
+      if (d < -half) d += total;
+      return d;
+    }
+
+    function render() {
+      const n = items.length;
+      if (!n) return;
+
+      slides.forEach((el, i) => {
+        const offset = getOffset(i, active, n);
+        el.className = "slide";
+        if (offset >= -2 && offset <= 2) {
+          el.classList.add(`pos-${offset}`);
+        }
+      });
+
+      const current = items[active];
+      infoTitle.textContent = current.displayTitle;
+      const parts = [`${active + 1} / ${n}`];
+      if (current.date) parts.push(current.date);
+      infoMeta.textContent = parts.join("  •  ");
+    }
+
+    function go(step) {
+      if (items.length <= 1) return;
+      active = (active + step + items.length) % items.length;
+      render();
+    }
+
+    function openLightbox(art) {
+      lbImg.src = art.full;
+      lbImg.alt = art.displayTitle;
+      lbTitle.textContent = art.displayTitle;
+      lightbox.classList.add("open");
+      lightbox.setAttribute("aria-hidden", "false");
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove("open");
+      lightbox.setAttribute("aria-hidden", "true");
+      lbImg.src = "";
+    }
+
+    prevBtn.addEventListener("click", () => go(-1));
+    nextBtn.addEventListener("click", () => go(1));
+    document.getElementById("lbClose").addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (lightbox.classList.contains("open")) {
+        if (e.key === "Escape") closeLightbox();
+        return;
+      }
+      if (e.key === "ArrowLeft") go(-1);
+      if (e.key === "ArrowRight") go(1);
+    });
+
+    let touchStartX = 0;
+    stageWrap.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    stageWrap.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(dx) > 45) go(dx > 0 ? -1 : 1);
+    }, { passive: true });
+
+    async function loadGallery() {
+      try {
+        const res = await fetch(`gallery.json?v=${Date.now()}`);
+        if (!res.ok) throw new Error("Missing gallery.json");
+        const rawItems = await res.json();
+
+        items = rawItems.map((art) => ({
+          ...art,
+          displayTitle: cleanTitle(art.title),
+        }));
+
+        if (!items.length) {
+          statusEl.textContent = "No drawings yet. Upload PNGs into the artworks folder and they will appear here automatically.";
+          return;
+        }
+
+        statusEl.style.display = "none";
+        stageWrap.style.display = "flex";
+        infoEl.style.display = "block";
+
+        if (items.length === 1) {
+          prevBtn.style.display = "none";
+          nextBtn.style.display = "none";
+        }
+
+        slides = items.map((art, i) => {
+          const slide = document.createElement("div");
+          slide.className = "slide";
+          slide.innerHTML = `
+            <img src="${art.thumb}" alt="${art.displayTitle}" loading="lazy"
+                 onerror="this.onerror=null; this.src='${art.full}';" />
+          `;
+          slide.addEventListener("click", () => {
+            if (i === active) {
+              openLightbox(art);
+            } else {
+              active = i;
+              render();
+            }
+          });
+          stage.appendChild(slide);
+          return slide;
+        });
+
+        render();
+      } catch (err) {
+        statusEl.textContent = "Gallery list is still warming up. Refresh in a minute.";
+      }
+    }
+
+    loadGallery();
+  </script>
+</body>
+</html>
