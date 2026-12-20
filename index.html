@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Art Gallery</title>
+  <style>
+    :root {
+      --bg: #111113;
+      --card: #1b1b1f;
+      --text: #f3f3f5;
+      --muted: #9a9aa6;
+      --border: #2a2a32;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 64px;
+    }
+
+    header {
+      max-width: 1120px;
+      margin: 0 auto 28px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+
+    .gallery {
+      max-width: 1120px;
+      margin: 0 auto;
+      column-count: 1;
+      column-gap: 16px;
+    }
+
+    @media (min-width: 560px) { .gallery { column-count: 2; } }
+    @media (min-width: 920px) { .gallery { column-count: 3; } }
+
+    .card {
+      break-inside: avoid;
+      margin-bottom: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #464655;
+    }
+
+    .card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #18181b;
+    }
+
+    .caption {
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .title {
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .date {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .status {
+      max-width: 480px;
+      margin: 60px auto;
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Lightbox (full-screen tap-to-view) */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 8, 10, 0.95);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+      touch-action: manipulation;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 82vh;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .lb-meta {
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .lb-meta .lb-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .lb-meta .lb-date {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .lb-btn {
+      position: fixed;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      width: 42px;
+      height: 42px;
+      font-size: 1.3rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lb-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .lb-close { top: 14px; right: 14px; }
+    .lb-prev { left: 12px; top: 50%; transform: translateY(-50%); }
+    .lb-next { right: 12px; top: 50%; transform: translateY(-50%); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>My Art Gallery</h1>
+    <p>Original drawings &amp; sketches</p>
+  </header>
+
+  <main id="gallery" class="gallery"></main>
+  <p id="status" class="status">Loading artworks…</p>
+
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <button class="lb-btn lb-close" id="lbClose" aria-label="Close">&times;</button>
+    <button class="lb-btn lb-prev" id="lbPrev" aria-label="Previous">&#8249;</button>
+    <img id="lbImg" src="" alt="" />
+    <button class="lb-btn lb-next" id="lbNext" aria-label="Next">&#8250;</button>
+    <div class="lb-meta">
+      <div class="lb-title" id="lbTitle"></div>
+      <div class="lb-date" id="lbDate"></div>
+    </div>
+  </div>
+
+  <script>
+    let items = [];
+    let currentIndex = 0;
+
+    const galleryEl = document.getElementById("gallery");
+    const statusEl = document.getElementById("status");
+    const lightbox = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lbImg");
+    const lbTitle = document.getElementById("lbTitle");
+    const lbDate = document.getElementById("lbDate");
+
+    function openLightbox(index) {
+      if (!items.length) return;
+      currentIndex = (index + items.length) % items.length;
+      const art = items[currentIndex];
+      lbImg.src = art.full;
+      lbImg.alt = art.title;
+      lbTitle.textContent = art.title;
+      lbDate.textContent = art.date || "";
+      lightbox.classList.add("open");
+      lightbox.setAttribute("aria-hidden", "false");
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove("open");
+      lightbox.setAttribute("aria-hidden", "true");
+      lbImg.src = "";
+    }
+
+    document.getElementById("lbClose").addEventListener("click", closeLightbox);
+    document.getElementById("lbPrev").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openLightbox(currentIndex - 1);
+    });
+    document.getElementById("lbNext").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openLightbox(currentIndex + 1);
+    });
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!lightbox.classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") openLightbox(currentIndex - 1);
+      if (e.key === "ArrowRight") openLightbox(currentIndex + 1);
+    });
+
+    let touchStartX = 0;
+    lightbox.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    lightbox.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(dx) > 50) {
+        openLightbox(dx > 0 ? currentIndex - 1 : currentIndex + 1);
+      }
+    }, { passive: true });
+
+    async function loadGallery() {
+      try {
+        const res = await fetch(`gallery.json?v=${Date.now()}`);
+        if (!res.ok) throw new Error("Missing gallery.json");
+        items = await res.json();
+
+        if (!items.length) {
+          statusEl.textContent = "No drawings yet. Upload PNGs into the artworks folder and they will show up here automatically.";
+          return;
+        }
+
+        statusEl.style.display = "none";
+        items.forEach((art, i) => {
+          const card = document.createElement("article");
+          card.className = "card";
+          card.innerHTML = `
+            <img src="${art.thumb}" alt="${art.title}" loading="lazy"
+                 onerror="this.onerror=null; this.src='${art.full}';" />
+            <div class="caption">
+              <span class="title">${art.title}</span>
+              ${art.date ? `<span class="date">${art.date}</span>` : ""}
+            </div>
+          `;
+          card.addEventListener("click", () => openLightbox(i));
+          galleryEl.appendChild(card);
+        });
+      } catch (err) {
+        statusEl.textContent = "Gallery list is still warming up. Upload a PNG to your artworks folder and refresh in a minute.";
+      }
+    }
+
+    loadGallery();
+  </script>
+</body>
+</html>
