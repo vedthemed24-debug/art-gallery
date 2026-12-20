@@ -34,7 +34,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding: 34px 16px 36px;
+      padding: 34px 16px 52px;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
@@ -78,7 +78,7 @@
       position: relative;
       width: 100%;
       max-width: 1280px;
-      height: clamp(360px, 60vh, 580px);
+      height: clamp(360px, 58vh, 560px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -98,7 +98,7 @@
       top: 50%;
       left: 50%;
       height: 92%;
-      max-height: 540px;
+      max-height: 520px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -128,7 +128,6 @@
       background: #141418;
     }
 
-    /* Center slot */
     .slide.pos-0 {
       transform: translate(-50%, -50%) scale(1);
       opacity: 1;
@@ -142,7 +141,6 @@
       border-color: rgba(255, 255, 255, 0.42);
     }
 
-    /* Inner side slots */
     .slide.pos--1 {
       transform: translate(calc(-50% - clamp(190px, 24vw, 310px)), -50%) scale(0.76);
       opacity: 0.68;
@@ -159,7 +157,6 @@
       pointer-events: auto;
     }
 
-    /* Outer side slots */
     .slide.pos--2 {
       transform: translate(calc(-50% - clamp(310px, 38vw, 510px)), -50%) scale(0.56);
       opacity: 0.36;
@@ -188,7 +185,6 @@
       filter: brightness(0.7);
     }
 
-    /* Hide outermost 2 slots on narrow phones so center feels spacious */
     @media (max-width: 640px) {
       .slide {
         height: 86%;
@@ -229,7 +225,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
 
     .nav-btn:hover {
@@ -265,6 +261,18 @@
       margin-top: 6px;
       font-size: 0.74rem;
       color: rgba(152, 150, 158, 0.65);
+    }
+
+    /* Centered description */
+    .about {
+      max-width: 640px;
+      margin: 26px auto 0;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: var(--muted);
     }
 
     .status {
@@ -349,6 +357,10 @@
       <div id="infoMeta" class="info-meta"></div>
       <div class="info-hint">Tap the center artwork to view full size</div>
     </div>
+
+    <p class="about">
+      I got into art from a young age, starting these artworks in 2025. I've primarily worked with pencil sketches and charcoal, with a love for still life. As of now I am exploring new textures and details like wood, metal, cloth and glass. Each of the artworks represents a different emotion; the tiger reflects bravery and strength, the room filled with objects depicts hidden or closed out talents, and the perfume symbolizes attraction and love.
+    </p>
   </main>
 
   <div id="lightbox" class="lightbox" aria-hidden="true">
